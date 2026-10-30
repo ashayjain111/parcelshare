@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { EVENT_LABELS, dateTime } from '../lib'
 import type { EventView, UserSummary } from '../lib'
@@ -137,10 +138,10 @@ export function StatusBadge({ status }: { status: string }) {
 export function Person({ u, role }: { u: UserSummary; role?: string }) {
   return (
     <span className="text-sm">
-      <span className="font-medium text-slate-900">{u.name}</span>
+      <Link to={`/u/${u.id}`} className="font-medium text-slate-900 hover:text-indigo-600 hover:underline">{u.name}</Link>
       {role && <span className="text-slate-500"> ({role})</span>}
       <span className="ml-2 text-xs text-slate-500">
-        ★ {u.ratingAvg.toFixed(1)} · {u.reliabilityPercent}% reliable
+        {u.ratingCount ? `★ ${u.ratingAvg.toFixed(1)}` : 'New'} · {u.reliabilityPercent}% reliable
         {u.verifiedTraveller && <span className="ml-1 text-emerald-600">✓ verified</span>}
       </span>
     </span>

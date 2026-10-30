@@ -361,3 +361,70 @@ export const timeAgo = (iso: string): string => {
   if (s < 86400) return `${Math.floor(s / 3600)} h ago`
   return `${Math.floor(s / 86400)} d ago`
 }
+
+// ---------------------------------------------------------------- marketplace features
+
+export interface ChatMessage {
+  id: number
+  senderId: number
+  mine: boolean
+  senderName: string
+  body: string
+  createdAt: string
+  read: boolean
+}
+
+export interface RouteAlert {
+  id: number
+  origin: City
+  destination: City
+}
+
+export interface PublicReview {
+  score: number
+  comment: string | null
+  by: string
+  at: string
+}
+
+export interface PublicProfile {
+  id: number
+  displayName: string
+  ratingAvg: number
+  ratingCount: number
+  completedDeliveries: number
+  reliabilityPercent: number
+  verifiedTraveller: boolean
+  identityVerified: boolean
+  memberSince: string
+  reviews: PublicReview[]
+  upcomingTrips: TripView[]
+}
+
+export interface Analytics {
+  signups: { date: string; count: number }[]
+  bookings: { date: string; count: number }[]
+  bookingStatuses: Record<string, number>
+  funnel: { requested: number; accepted: number; delivered: number; disputed: number; acceptRatePercent: number; deliveryRatePercent: number }
+  money: { heldPaise: number; releasedPaise: number; refundedPaise: number; commissionEarnedPaise: number }
+  topRoutes: { from: string; to: string; bookings: number }[]
+  users: number
+  travellers: number
+  openTrips: number
+  openParcels: number
+}
+
+/** Opens the phone's share sheet where there is one, otherwise copies the link. */
+export async function shareLink(title: string, text: string, path: string): Promise<'shared' | 'copied' | 'failed'> {
+  const url = `${window.location.origin}${path}`
+  try {
+    if (navigator.share) {
+      await navigator.share({ title, text, url })
+      return 'shared'
+    }
+    await navigator.clipboard.writeText(url)
+    return 'copied'
+  } catch {
+    return 'failed'
+  }
+}

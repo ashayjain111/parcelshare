@@ -53,6 +53,8 @@ public class AccountController {
     private final PaymentService payments;
     private final RatingRepository ratings;
     private final NotificationRepository notifications;
+    private final com.parcelshare.message.MessageRepository messages;
+    private final com.parcelshare.alert.RouteAlertRepository routeAlerts;
     private final PasswordEncoder encoder;
     private final AuditService audit;
 
@@ -70,6 +72,10 @@ public class AccountController {
                 .map(r -> Map.of("score", r.getScore(), "comment", java.util.Objects.toString(r.getComment(), ""), "at", r.getCreatedAt())).toList());
         out.put("notifications", notifications.findTop30ByUserIdOrderByIdDesc(me.id()).stream()
                 .map(n -> Map.of("title", n.getTitle(), "at", n.getCreatedAt())).toList());
+        out.put("messagesSent", messages.findTop500BySenderIdOrderByIdDesc(me.id()).stream()
+                .map(m -> Map.of("bookingId", m.getBookingId(), "body", m.getBody(), "at", m.getCreatedAt())).toList());
+        out.put("routeAlerts", routeAlerts.findByUserIdOrderByIdDesc(me.id()).stream()
+                .map(a -> Map.of("originCityId", a.getOriginCityId(), "destinationCityId", a.getDestinationCityId())).toList());
         return out;
     }
 
@@ -103,6 +109,8 @@ public class AccountController {
             }
         }
         notifications.deleteByUserId(me.id());
+        messages.deleteBySender(me.id());
+        routeAlerts.deleteByUserId(me.id());
 
         u.setEmail("deleted-" + u.getId() + "@deleted.invalid");
         u.setFullName("Deleted user");

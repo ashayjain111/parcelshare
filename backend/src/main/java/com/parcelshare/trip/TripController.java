@@ -50,6 +50,7 @@ public class TripController {
     private final MatchingService matching;
     private final BookingRepository bookings;
     private final BookingService bookingService;
+    private final com.parcelshare.alert.AlertController.Dispatcher alertDispatcher;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -78,7 +79,9 @@ public class TripController {
         t.setTravelMode(req.travelMode());
         t.setCapacityGrams(req.capacityGrams());
         t.setPricePerKgPaise(req.pricePerKgPaise());
-        return TripView.of(trips.save(t));
+        Trip saved = trips.save(t);
+        alertDispatcher.tripPosted(saved);
+        return TripView.of(saved);
     }
 
     /** Browse upcoming open trips. Optional filters: from, to (city ids) and date (yyyy-MM-dd, UTC day). */

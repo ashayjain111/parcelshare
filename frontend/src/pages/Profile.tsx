@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useAuth } from '../auth'
 import { toast } from '../components/Toast'
+import RouteAlerts from '../components/RouteAlerts'
 import { Button, Card, Empty, ErrorBox, Field, PageTitle } from '../components/ui'
 import { api, dateOnly, setToken } from '../lib'
 import type { Review } from '../lib'
@@ -168,6 +169,8 @@ export default function Profile() {
           </form>
         )}
       </Card>
+
+      <RouteAlerts />
 
       <div>
         <h2 className="mb-3 font-display text-lg font-semibold text-slate-900">What people said about you</h2>

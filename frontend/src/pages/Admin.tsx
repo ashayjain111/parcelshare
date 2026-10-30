@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import AnalyticsPanel from '../components/AnalyticsPanel'
 import { Button, Card, Empty, ErrorBox, Field, Loading, PageTitle, StatusBadge, Timeline } from '../components/ui'
 import { api, dateTime, kg, rupees } from '../lib'
 import type { AdminUser, BookingView, DisputeView, EventView, ParcelView, PolicyCategory } from '../lib'
@@ -34,11 +35,14 @@ function Overview() {
   const q = useQuery({ queryKey: ['admin', 'stats'], queryFn: () => api<Record<string, number>>('/admin/stats') })
   if (q.isLoading) return <Loading />
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      {Object.entries(q.data ?? {}).map(([k, v]) => (
-        <Card key={k}><p className="text-3xl font-semibold">{v}</p><p className="text-sm text-slate-500">{k.replace(/([A-Z])/g, ' $1').toLowerCase()}</p></Card>
-      ))}
-    </div>
+    <>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {Object.entries(q.data ?? {}).map(([k, v]) => (
+          <Card key={k}><p className="text-3xl font-semibold">{v}</p><p className="text-sm text-slate-500">{k.replace(/([A-Z])/g, ' $1').toLowerCase()}</p></Card>
+        ))}
+      </div>
+      <AnalyticsPanel />
+    </>
   )
 }
 

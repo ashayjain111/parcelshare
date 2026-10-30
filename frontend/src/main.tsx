@@ -10,6 +10,13 @@ import './index.css'
 
 applyMotion(initialMotion())
 
+// Makes the site installable and fast to reopen. Only in the real build, so development stays uncached.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {})
+  })
+}
+
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
 })

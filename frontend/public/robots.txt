@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /bookings
+Disallow: /profile
+Disallow: /admin
+Disallow: /receive/
+
+Sitemap: https://parcelshare.vercel.app/sitemap.xml

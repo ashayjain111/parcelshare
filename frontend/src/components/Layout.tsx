@@ -78,6 +78,7 @@ export default function Layout() {
               </>
             ) : (
               <>
+                <NavLink to="/find" className={link}>Find a trip</NavLink>
                 <NavLink to="/prohibited" className={link}>What you can send</NavLink>
                 <NavLink to="/terms" className={link}>Terms</NavLink>
               </>
@@ -164,6 +165,8 @@ export default function Layout() {
       </button>
 
       <footer className="relative z-[1] mx-auto max-w-6xl border-t border-slate-900/10 px-4 py-8 text-center text-xs text-slate-500">
+        <Link to="/find" className="transition hover:text-slate-900">Find a trip</Link>
+        <span className="mx-2">·</span>
         <Link to="/prohibited" className="transition hover:text-slate-900">What you can send</Link>
         <span className="mx-2">·</span>
         <Link to="/terms" className="transition hover:text-slate-900">Terms of use</Link>

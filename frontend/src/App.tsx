@@ -14,6 +14,8 @@ function lazyNamed<M extends Record<string, unknown>>(load: () => Promise<M>, ke
 
 const Home = lazy(() => import('./pages/Home'))
 const NotFound = lazy(() => import('./pages/NotFound'))
+const Find = lazy(() => import('./pages/Find'))
+const PublicProfile = lazy(() => import('./pages/PublicProfile'))
 const Admin = lazy(() => import('./pages/Admin'))
 const Profile = lazy(() => import('./pages/Profile'))
 const Receive = lazy(() => import('./pages/Receive'))
@@ -58,6 +60,8 @@ export default function App() {
         <Route path="/reset" element={<ResetPassword />} />
         <Route path="/receive/:token" element={<Receive />} />
         <Route path="/verify" element={<VerifyEmail />} />
+        <Route path="/find" element={<Find />} />
+        <Route path="/u/:id" element={<PublicProfile />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/prohibited" element={<ProhibitedItems />} />
 

@@ -78,9 +78,16 @@ mode is off, and it must never be enabled in production.
 - **Traveller offers**: a traveller can offer to carry a matching parcel; the sender is notified and still chooses and pays
 - **In-app notifications** (the bell, refreshed every 15 s) alongside the emails
 - **Trip cancellation** with automatic refunds, **forgot / reset password**, change password, profile editing, and the reviews people left you
-- **Premium UI**: dark glass design system, scroll-driven 3D landing page (Three.js: a parcel flying through a city network, a QR
+- **Premium UI**: light white-and-blue glass design system, scroll-driven 3D landing page (Three.js: a parcel flying through a city network, a QR
   handover gate, a hash chain and an arrival burst), 3D parcel on the login pages, tilt cards, glowing booking progress track,
   responsive down to phones. All 3D is generated in code (no model or texture downloads) and loads only on the screens that use it
+- **Public marketplace pages**: anyone can search trips at `/find` (filters live in the URL, so searches can be shared) and open a
+  traveller's public profile at `/u/:id` (short name, rating, reliability, reviews, upcoming trips; no contact details)
+- **In-app chat** between the sender and traveller of every booking, with unread badges and one notification per burst
+- **Route alerts**: "tell me when someone travels Delhi to Lucknow" (profile page and the search page)
+- **Admin analytics**: sign-ups and bookings over 14 days, delivery funnel, money in escrow, busiest routes
+- **Installable PWA** (manifest, icons, offline shell) and share links; SEO basics (`robots.txt`, `sitemap.xml`, social tags)
+- **API docs** at `/swagger-ui.html`; a GitHub Actions cron keeps the free server awake (`.github/workflows/keepalive.yml`)
 - **Identity verification** with DigiLocker (activates when API Setu credentials are added; a clearly labelled demo version works now). Stores only a verified name and reference id, never an Aadhaar number. See DEPLOY.md
 - **Smooth navigation**: every screen is its own lazily loaded chunk, warmed in the background when the browser is idle; page, toast and menu transitions use Motion
 - **Motion preference**: "Calm" (default when the OS asks for reduced motion: the story still follows your scroll, ambient spinning is turned
@@ -105,11 +112,21 @@ FRONTEND_URL=https://your-frontend-url
 Also set `REQUIRE_EMAIL_VERIFICATION=true` once email works, so new accounts must confirm their address before they can
 post trips or parcels.
 
-## Not built yet (next steps)
+## Roadmap
 
-Phone OTP, in-app chat, real Razorpay payments, PWA/push notifications, account deletion / data export, an admin view of all
-photos across bookings, automatic photo storage clean-up for old bookings (photos live in the database, so keep an eye on the free
-tier's size). Password changes do not yet sign out other devices (tokens are stateless and expire after 12 hours).
+Shipped since the first version: account export and deletion, in-app chat, route alerts, public search and profiles, analytics, PWA.
+
+Next, in rough order of value:
+
+1. **Real payments**: a Razorpay implementation of `PaymentGateway` (test mode first), with webhook verification and payouts to travellers.
+2. **Phone OTP** at sign-up and **push notifications** (Web Push) so people hear about messages and requests without email.
+3. **Recurring trips** ("I travel Delhi to Lucknow every Friday") and **parcel size photos** on listings.
+4. **Referrals and invites**, then city-by-city launch tooling (waitlists, supply/demand heat map for admins).
+5. **Moderation**: report a user or message, automated spam checks, an admin view of all photos.
+6. **Observability**: structured logs, error tracking, uptime alerts. Password changes already sign out other devices (token version).
+
+Known limits: photos live in the database (a retention job clears old ones, but watch the free tier's size); the free server sleeps
+without the keep-alive ping; ID checks are manual until DigiLocker approval arrives.
 
 ## Neon database (already linked)
 

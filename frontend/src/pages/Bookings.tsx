@@ -5,6 +5,7 @@ import { Suspense, lazy, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import EvidencePanel from '../components/Evidence'
 import ProgressTrack from '../components/ProgressTrack'
+import ChatPanel from '../components/ChatPanel'
 import { Button, Card, Empty, ListSkeleton, ErrorBox, Field, Loading, PageTitle, Person, StatusBadge, Timeline } from '../components/ui'
 import { api, dateTime, fetchConfig, kg, rupees } from '../lib'
 import type { BookingView, EventView } from '../lib'
@@ -13,6 +14,7 @@ const NEEDS_ME = new Set(['ACCEPT', 'REJECT', 'CONFIRM_HANDOVER', 'START_JOURNEY
 
 export function BookingList() {
   const q = useQuery({ queryKey: ['bookings'], queryFn: () => api<BookingView[]>('/bookings/mine'), refetchInterval: 15000 })
+  const unread = useQuery({ queryKey: ['unread'], queryFn: () => api<Record<string, number>>('/messages/unread'), refetchInterval: 15000 })
   return (
     <>
       <PageTitle title="Bookings" sub="Every parcel you are sending or carrying." />
@@ -24,6 +26,7 @@ export function BookingList() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-semibold">{b.parcel.publicCode} · {b.trip.origin.name} → {b.trip.destination.name}</p>
                   <div className="flex items-center gap-2">
+                    {!!unread.data?.[b.id] && <span className="rounded-full bg-rose-500 px-2.5 py-0.5 text-xs font-semibold text-white">{unread.data[b.id]} new {unread.data[b.id] === 1 ? 'message' : 'messages'}</span>}
                     {b.actions.some((a) => NEEDS_ME.has(a)) && <span className="rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400 px-2.5 py-0.5 text-xs font-semibold text-white shadow-[0_0_14px_-2px_rgba(56,189,248,0.7)]">Action needed</span>}
                     <StatusBadge status={b.status} />
                   </div>
@@ -218,6 +221,8 @@ export function BookingDetail() {
             </Card>
           )}
         </div>
+
+        <ChatPanel bookingId={b.id} closed={b.status === 'REJECTED' || b.status === 'CANCELLED'} />
 
         <Card className="md:col-span-2">
           <div className="mb-3 flex items-center justify-between">
