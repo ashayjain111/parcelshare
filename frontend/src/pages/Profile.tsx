@@ -129,13 +129,21 @@ export default function Profile() {
         )}
         {user.travellerVerification !== 'APPROVED' && idp.data?.available && (
           <div className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50 p-4">
-            <p className="text-sm font-medium text-slate-900">Verify instantly with DigiLocker{idp.data.provider === 'DEMO' ? ' (demo)' : ''}</p>
+            <p className="text-sm font-medium text-slate-900">Verify with Aadhaar, through DigiLocker{idp.data.provider === 'DEMO' ? ' (demo)' : ''}</p>
             <p className="mt-1 text-xs text-slate-500">
               Sign in with your Aadhaar-linked DigiLocker and share your verified name. A driving licence stored in DigiLocker works too.
               We never see or store your Aadhaar number or any document, only your verified name.
             </p>
             <ErrorBox error={startId.error} />
-            <Button className="mt-3" disabled={startId.isPending} onClick={() => startId.mutate()}>Verify with DigiLocker</Button>
+            <Button className="mt-3" disabled={startId.isPending} onClick={() => startId.mutate()}>Continue with Aadhaar (DigiLocker)</Button>
+          </div>
+        )}
+        {user.travellerVerification !== 'APPROVED' && idp.data && !idp.data.available && (
+          <div className="mt-4 rounded-xl border border-slate-900/10 bg-white/50 p-4">
+            <p className="text-sm font-medium text-slate-900">Aadhaar verification through DigiLocker: coming soon</p>
+            <p className="mt-1 text-xs text-slate-500">
+              It is built and waiting for government approval. Until then, ask an admin to verify you manually below.
+            </p>
           </div>
         )}
         {(user.travellerVerification === 'NONE' || user.travellerVerification === 'REJECTED') && (
