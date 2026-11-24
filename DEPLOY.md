@@ -9,7 +9,7 @@ Create a project, then copy the **direct (non-pooled)** connection details. Conv
 |---|---|
 | `postgresql://USER:PASSWORD@HOST/DB?sslmode=require` | `DB_URL=jdbc:postgresql://HOST/DB?sslmode=require`, `DB_USER=USER`, `DB_PASSWORD=PASSWORD` |
 
-The first backend start creates every table (Flyway migrations V1 to V5).
+The first backend start applies the Flyway migrations and creates the database tables.
 
 ## 2. Backend: Render
 New Web Service, repo `parcelshare`, **Language Docker**, **Root Directory `backend`**, **Free** instance.
@@ -30,7 +30,7 @@ The free instance sleeps after about 15 idle minutes; the first request then tak
 Import the repo, **Root Directory `frontend`** (framework: Vite). Add `VITE_API_URL` = your Render address (no trailing slash). Deploy, then put the resulting address into Render's `CORS_ORIGINS` and `FRONTEND_URL`.
 
 ## 4. Email (optional): Brevo
-Create a free account, verify a sender address, and copy the SMTP login and key from *SMTP & API*. Then add to Render:
+Render free web services block outbound SMTP on port 587. Use a Render instance with SMTP access for the configuration below. Create a Brevo account, verify a sender address, and copy the SMTP login and key from *SMTP & API*. Then add to Render:
 
 ```
 SPRING_MAIL_HOST=smtp-relay.brevo.com

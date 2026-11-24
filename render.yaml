@@ -21,3 +21,5 @@ services:
         sync: false        # choose a strong password for the admin account
       - key: CORS_ORIGINS
         sync: false        # your frontend URL, e.g. https://parcelshare.vercel.app
+      - key: FRONTEND_URL
+        sync: false        # same frontend URL, used for links in emails
