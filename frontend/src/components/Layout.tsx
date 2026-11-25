@@ -3,11 +3,12 @@ import { MotionConfig, motion as m } from 'motion/react'
 import { Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth'
-import { fetchConfig } from '../lib'
+import { authLink, fetchConfig } from '../lib'
 import { useMotion } from '../motion'
 import Logo from './Logo'
 import NotificationBell from './NotificationBell'
 import ScrollProgress from './ScrollProgress'
+import StreetBackground from './StreetBackground'
 import { Toaster } from './Toast'
 import { Loading } from './ui'
 
@@ -24,7 +25,7 @@ export default function Layout() {
   const config = useQuery({ queryKey: ['config'], queryFn: fetchConfig, staleTime: Infinity })
   const landing = loc.pathname === '/' && !user
 
-  // pointer spotlight (CSS variables read by body::before); throttled to one update per frame
+  // The pointer spotlight uses CSS variables, updated at most once per frame.
   useEffect(() => {
     let raf = 0
     const move = (e: PointerEvent) => {
@@ -50,6 +51,7 @@ export default function Layout() {
 
   return (
     <MotionConfig reducedMotion={motion === 'calm' ? 'always' : 'never'}>
+    {motion === 'full' && <StreetBackground />}
     <div className="relative z-[1] min-h-screen">
       {!landing && (
         <a href="#main" className="sr-only z-[80] rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
@@ -102,7 +104,7 @@ export default function Layout() {
             ) : (
               <>
                 <Link to="/login" className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:text-slate-900">Log in</Link>
-                <Link to="/register" className="rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-400 px-4 py-2 text-sm font-semibold text-white shadow-[0_6px_24px_-6px_rgba(37,99,235,0.9)] transition hover:brightness-110">
+                <Link to="/register" className="glass-action btn-shine rounded-xl px-4 py-2 text-sm transition">
                   Get started
                 </Link>
               </>
@@ -179,8 +181,9 @@ export default function Layout() {
 
 export function RequireAuth({ admin = false }: { admin?: boolean }) {
   const { user, loading } = useAuth()
+  const { pathname, search, hash } = useLocation()
   if (loading) return <Loading />
-  if (!user) return <Navigate to="/login" replace />
+  if (!user) return <Navigate to={authLink('login', pathname + search + hash)} replace />
   if (admin && user.role !== 'ADMIN') return <Navigate to="/" replace />
   return <Outlet />
 }

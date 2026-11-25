@@ -13,11 +13,9 @@ import { webglAvailable } from '../scene/env'
 // The 3D scene is large (three.js), so it loads after the page shell and only on this screen.
 const CorridorScene = lazy(() => import('../scene/CorridorScene'))
 
-const HUES = ['bg-blue-400/20 text-blue-300', 'bg-emerald-400/20 text-emerald-300', 'bg-purple-400/20 text-purple-300', 'bg-orange-400/20 text-orange-300', 'bg-sky-400/20 text-sky-300', 'bg-rose-400/20 text-rose-300']
-const DOTS = ['bg-blue-500', 'bg-orange-400', 'bg-emerald-500', 'bg-purple-500', 'bg-sky-400', 'bg-rose-400']
 const CITIES = ['Delhi NCR', 'Lucknow', 'Kanpur', 'Jaipur', 'Chandigarh', 'Dehradun', 'Agra', 'Varanasi']
 
-/** Reveals a line of text word by word, each word blurring into focus a beat after the last. */
+/** Splits display text into independently animated words while keeping a single accessible heading. */
 function Words({ text, className = '', start = 0 }: { text: string; className?: string; start?: number }) {
   return (
     <>
@@ -50,8 +48,8 @@ function Eyebrow({ n, children }: { n: string; children: ReactNode }) {
   )
 }
 
-function Heading({ children }: { children: ReactNode }) {
-  return <h2 className={`font-display text-4xl font-medium leading-[1.04] tracking-[-0.022em] text-slate-900 sm:text-5xl lg:text-[3.6rem] ${shadow}`}>{children}</h2>
+function Heading({ children }: { children: string }) {
+  return <h2 aria-label={children} className={`motion-heading font-display text-4xl font-medium leading-[1.04] tracking-[-0.022em] text-slate-900 sm:text-5xl lg:text-[3.6rem] ${shadow}`}><span aria-hidden><Words text={children} /></span></h2>
 }
 
 function Lead({ children }: { children: ReactNode }) {
@@ -99,7 +97,7 @@ function MatchCard() {
       </div>
       <div className="mt-5 flex items-center justify-between border-t border-slate-900/10 pt-4">
         <span className="font-display text-2xl font-semibold text-slate-900">₹80</span>
-        <span className="rounded-lg bg-gradient-to-r from-indigo-500 to-cyan-400 px-4 py-2 text-sm font-semibold text-white">Book &amp; pay</span>
+        <span className="glass-action rounded-lg px-4 py-2 text-sm">Book &amp; pay</span>
       </div>
     </TiltCard>
   )
@@ -153,7 +151,7 @@ function ChainCard() {
 function PayCard() {
   return (
     <TiltCard className="w-full max-w-md">
-      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Payment</p>
+      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Simulated payment example</p>
       <div className="mt-3 space-y-2.5 text-sm">
         <div className="flex justify-between text-slate-700"><span>Paid by sender</span><span className="font-display text-lg text-slate-900">₹100</span></div>
         <div className="flex justify-between text-slate-500"><span>Platform fee</span><span>− ₹10</span></div>
@@ -176,7 +174,7 @@ const Icon = ({ d }: { d: string }) => (
 
 const FEATURES: [string, string, string][] = [
   ['Smart matching', 'Hard route, date and capacity rules first, then a transparent 0–100 score from timing, ratings, reliability and price.', 'M3 12h4l3-8 4 16 3-8h4'],
-  ['Payment held until delivered', 'The sender pays up front, the money waits. It is released after delivery, with a dispute window in between.', 'M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6l-8-3Z'],
+  ['Simulated payments', 'Follow a booking through payment hold, delivery and release without moving real money.', 'M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6l-8-3Z'],
   ['Code and QR handover', 'A single-use code, shown as a QR, confirms the exchange. The traveller must inspect the contents first.', 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z'],
   ['Photo evidence', 'Photos are re-encoded on our server, so GPS and device data are stripped, and each one is fingerprinted into the history.', 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z'],
   ['Tamper-evident history', 'Every event is hash-chained to the one before it. Edit the past and verification fails.', 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'],
@@ -187,6 +185,7 @@ const FEATURES: [string, string, string][] = [
 
 function Landing() {
   const progress = useRef(0)
+  const story = useRef<HTMLDivElement>(null)
   const [gl] = useState(webglAvailable)
   const [mode] = useMotion()
   const calm = mode === 'calm'
@@ -199,22 +198,12 @@ function Landing() {
   }, [])
 
   useEffect(() => {
-    const lenis = calm ? null : new Lenis({ lerp: 0.085, wheelMultiplier: 0.95 })
-    let raf = 0
-    const loop = (time: number) => {
-      lenis?.raf(time)
-      raf = requestAnimationFrame(loop)
-    }
-    raf = requestAnimationFrame(loop)
-    // The story position (0..1) is interpolated between the real on-screen centres of the sections, so the 3D scene
-    // is always showing the stage that matches the text in view, whatever the section heights are.
-    const onScroll = () => {
-      const stops = [...document.querySelectorAll<HTMLElement>('[data-stage]')]
-        .map((el) => {
-          const r = el.getBoundingClientRect()
-          return { y: r.top + window.scrollY + r.height / 2, t: Number(el.dataset.stage) }
-        })
-        .sort((a, b) => a.y - b.y)
+    const container = story.current
+    if (!container) return
+    const lenis = calm ? null : new Lenis({ lerp: 0.085, wheelMultiplier: 0.95, autoRaf: true, anchors: true })
+    const sections = [...container.querySelectorAll<HTMLElement>('[data-stage]')]
+    let stops: { y: number; t: number }[] = []
+    const updateProgress = () => {
       if (!stops.length) return
       const probe = window.scrollY + window.innerHeight * 0.5
       if (probe <= stops[0].y) progress.current = stops[0].t
@@ -226,11 +215,22 @@ function Landing() {
         progress.current = a.t + ((probe - a.y) / (b.y - a.y)) * (b.t - a.t)
       }
     }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    onScroll()
+    const measure = () => {
+      stops = sections.map((el) => {
+        const rect = el.getBoundingClientRect()
+        return { y: rect.top + window.scrollY + rect.height / 2, t: Number(el.dataset.stage) }
+      })
+      updateProgress()
+    }
+    const observer = new ResizeObserver(measure)
+    for (const section of sections) observer.observe(section)
+    window.addEventListener('resize', measure)
+    window.addEventListener('scroll', updateProgress, { passive: true })
+    measure()
     return () => {
-      cancelAnimationFrame(raf)
-      window.removeEventListener('scroll', onScroll)
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('scroll', updateProgress)
       lenis?.destroy()
     }
   }, [calm])
@@ -248,34 +248,34 @@ function Landing() {
         </div>
       )}
 
-      <div className="relative z-10">
+      <div ref={story} className="relative z-10">
         {/* 00 hero */}
-        <Section stage={0} className={`min-h-[100svh] ${mobile ? 'items-end pb-16' : 'pb-44 pt-28'}`}>
+        <Section stage={0} className={`min-h-[100svh] ${mobile ? 'items-end pb-24' : 'pb-44 pt-28'}`}>
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgb(37_99_235/0.07)_1px,transparent_1px),linear-gradient(90deg,rgb(37_99_235/0.07)_1px,transparent_1px)] bg-[size:84px_84px] [mask-image:radial-gradient(ellipse_70%_60%_at_30%_50%,black,transparent)]"
           />
           <div className="relative max-w-xl">
             <Reveal delay={90}>
-              <h1 className={`font-display text-5xl font-semibold leading-[1.0] tracking-[-0.025em] text-slate-900 sm:text-6xl lg:text-[5.4rem] ${shadow}`}>
-                <Words text="Send it with someone" /> <Words text="already going there." className="text-gradient" start={4} />
+              <h1 aria-label="Send it with someone already going there." className={`hero-kinetic font-display text-5xl font-semibold leading-[1.0] tracking-[-0.025em] text-slate-900 sm:text-6xl lg:text-[5.4rem] ${shadow}`}>
+                <span aria-hidden><Words text="Send it with someone" /><Words text="already going there." className="text-gradient" start={4} /></span>
               </h1>
             </Reveal>
             <Reveal delay={180}>
               <p className={`mt-6 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg ${shadow}`}>
                 ParcelShare matches your parcel with travellers on the same bus, train or car ride. Verified people, a one-time handover code,
-                photo proof, and payment held until it is delivered.
+                and photo proof at handover and delivery.
               </p>
             </Reveal>
             <Reveal delay={270} className="mt-9 flex flex-wrap items-center gap-3">
               <Magnetic>
-                <Link to="/register" className="btn-shine btn-ring inline-block rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400 px-7 py-3.5 text-sm font-semibold text-white shadow-[0_10px_40px_-8px_rgba(37,99,235,0.95)] transition hover:brightness-110 active:scale-[0.98]">
-                  Get started free
+                <Link to="/find" className="glass-action btn-shine btn-ring inline-block rounded-2xl px-7 py-3.5 text-sm transition active:scale-[0.98]">
+                  Find a trip
                 </Link>
               </Magnetic>
               <Magnetic strength={0.18}>
-                <Link to="/login" className="inline-block rounded-2xl border border-slate-900/15 bg-slate-900/[0.05] px-7 py-3.5 text-sm font-semibold text-slate-900 backdrop-blur transition hover:bg-slate-900/10">
-                  Log in
+                <Link to="/trips/new" className="glass-action glass-action-light btn-shine inline-block rounded-2xl px-7 py-3.5 text-sm transition">
+                  Post a trip
                 </Link>
               </Magnetic>
             </Reveal>
@@ -295,7 +295,7 @@ function Landing() {
           <div aria-hidden className="pointer-events-none absolute inset-0 hidden xl:block">
             {[
               ['✓ ID verified', 'right-[34%] top-[16%]', 'text-emerald-700', 'bg-emerald-400', '0s'],
-              ['₹80 held safely', 'right-[3%] top-[48%]', 'text-orange-700', 'bg-orange-400', '1.6s'],
+              ['Simulated payment', 'right-[3%] top-[48%]', 'text-orange-700', 'bg-orange-400', '1.6s'],
               ['QR handover', 'right-[30%] top-[62%]', 'text-purple-700', 'bg-purple-400', '3.1s'],
             ].map(([t, pos, tc, dot, delay]) => (
               <span key={t} className={`glass absolute ${pos} flex animate-float items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold ${tc}`} style={{ animationDelay: delay }}>
@@ -303,69 +303,70 @@ function Landing() {
               </span>
             ))}
           </div>
-          <a href="#match" aria-label="See how it works" className="glass absolute inset-x-5 bottom-6 hidden grid-cols-3 gap-px overflow-hidden rounded-2xl text-left transition hover:shadow-[0_0_0_1px_rgba(37,99,235,0.35),0_24px_48px_-24px_rgba(30,64,175,0.4)] md:grid">
-            {[['01', 'Post or find a trip', 'Travellers list journeys they are already making.'], ['02', 'Hand over with a code', 'A one-time code and photos confirm the exchange.'], ['03', 'Paid on delivery', 'Payment is held, then released once it arrives.']].map(([n, t, d], k) => (
-              <span key={n} className="flex items-start gap-4 px-6 py-5">
-                <span className="numeral text-3xl leading-none" style={{ '--nc': ['#2563eb', '#f97316', '#10b981'][k] } as React.CSSProperties}>{n}</span>
+          <nav aria-label="Explore the parcel journey" className="glass absolute inset-x-5 bottom-6 grid grid-cols-3 gap-px overflow-hidden rounded-2xl text-left">
+            {[['01', 'Match', 'Compare available trips', 'match'], ['02', 'Handover', 'Confirm with a one-time code', 'handover'], ['03', 'Delivery', 'Follow the custody timeline', 'delivery']].map(([n, t, d, id], k) => (
+              <a href={`#${id}`} key={id} className="journey-stop group flex min-w-0 items-center gap-2 px-3 py-3 focus-visible:outline-offset-[-3px] sm:gap-4 sm:px-6 sm:py-5">
+                <span aria-hidden className="numeral hidden text-3xl leading-none sm:block" style={{ '--nc': ['#7135d2', '#bd4f26', '#087068'][k] } as React.CSSProperties}>{n}</span>
                 <span>
-                  <span className="block font-display text-base font-semibold text-slate-900">{t}</span>
-                  <span className="mt-1 block text-xs leading-relaxed text-slate-500">{d}</span>
+                  <span className="block font-display text-sm font-semibold text-slate-900 sm:text-base">{t}</span>
+                  <span className="mt-1 hidden text-xs leading-relaxed text-slate-600 sm:block">{d}</span>
                 </span>
-              </span>
+                <span aria-hidden className="journey-arrow ml-auto text-indigo-700">↘</span>
+              </a>
             ))}
-          </a>
+          </nav>
         </Section>
 
         {/* 01 match */}
         <Section id="match" stage={0.3} className="gap-10 lg:grid lg:grid-cols-[minmax(0,26rem)_1fr_minmax(0,25rem)]">
-          <div className="glass rounded-3xl p-6 sm:p-9">
+          <Reveal from="left" className="glass rounded-3xl p-6 sm:p-9">
             <Reveal><Eyebrow n="01">Match</Eyebrow></Reveal>
             <Reveal delay={80}><Heading>Travellers post trips. Parcels find them.</Heading></Reveal>
             <Reveal delay={160}><Lead>Hard rules decide who can carry it: route, date, capacity, verified identity. Then every candidate gets an explainable score, so you see exactly why one traveller ranks above another.</Lead></Reveal>
-          </div>
+          </Reveal>
           <div className="hidden lg:block" />
-          <Reveal delay={200} className="mt-10 flex lg:mt-0 lg:justify-end"><MatchCard /></Reveal>
+          <Reveal from="right" delay={160} className="mt-10 flex lg:mt-0 lg:justify-end"><MatchCard /></Reveal>
         </Section>
 
         {/* 02 handover */}
-        <Section stage={0.57} className="gap-10 lg:grid lg:grid-cols-[minmax(0,25rem)_1fr_minmax(0,26rem)]">
-          <Reveal className="order-2 mt-10 flex lg:order-1 lg:mt-0"><HandoverCard /></Reveal>
+        <Section id="handover" stage={0.57} className="gap-10 lg:grid lg:grid-cols-[minmax(0,25rem)_1fr_minmax(0,26rem)]">
+          <Reveal from="left" delay={160} className="order-2 mt-10 flex lg:order-1 lg:mt-0"><HandoverCard /></Reveal>
           <div className="order-2 hidden lg:block" />
-          <div className="glass order-1 rounded-3xl p-6 sm:p-9 lg:order-3">
+          <Reveal from="right" className="glass order-1 rounded-3xl p-6 sm:p-9 lg:order-3">
             <Reveal><Eyebrow n="02">Hand over</Eyebrow></Reveal>
             <Reveal delay={80}><Heading>A code. A photo. A handshake.</Heading></Reveal>
             <Reveal delay={160}><Lead>No sealed boxes and no warehouse. The traveller opens the parcel and checks it matches the description, you both add photos, and a one-time code confirms the exchange.</Lead></Reveal>
-          </div>
+          </Reveal>
         </Section>
 
         {/* 03 chain */}
-        <Section stage={0.79} className="gap-10 lg:grid lg:grid-cols-[minmax(0,26rem)_1fr_minmax(0,25rem)]">
-          <div className="glass rounded-3xl p-6 sm:p-9">
+        <Section id="delivery" stage={0.79} className="gap-10 lg:grid lg:grid-cols-[minmax(0,26rem)_1fr_minmax(0,25rem)]">
+          <Reveal from="left" className="glass rounded-3xl p-6 sm:p-9">
             <Reveal><Eyebrow n="03">Chain of custody</Eyebrow></Reveal>
             <Reveal delay={80}><Heading>Every step, sealed into a chain.</Heading></Reveal>
             <Reveal delay={160}><Lead>Each event carries the fingerprint of the one before it, photos included. Change anything after the fact and the chain breaks, so disputes are settled on evidence, not on who shouts louder.</Lead></Reveal>
-          </div>
+          </Reveal>
           <div className="hidden lg:block" />
-          <Reveal delay={200} className="mt-10 flex lg:mt-0 lg:justify-end"><ChainCard /></Reveal>
+          <Reveal from="right" delay={160} className="mt-10 flex lg:mt-0 lg:justify-end"><ChainCard /></Reveal>
         </Section>
 
         {/* 04 paid */}
         <Section stage={0.93} className="gap-10 lg:grid lg:grid-cols-[minmax(0,25rem)_1fr_minmax(0,26rem)]">
-          <Reveal className="order-2 mt-10 flex lg:order-1 lg:mt-0"><PayCard /></Reveal>
+          <Reveal from="left" delay={160} className="order-2 mt-10 flex lg:order-1 lg:mt-0"><PayCard /></Reveal>
           <div className="order-2 hidden lg:block" />
-          <div className="glass order-1 rounded-3xl p-6 sm:p-9 lg:order-3">
-            <Reveal><Eyebrow n="04">Delivered, then paid</Eyebrow></Reveal>
-            <Reveal delay={80}><Heading>The money moves when the parcel does.</Heading></Reveal>
-            <Reveal delay={160}><Lead>Payment is held from the moment you book. It is released to the traveller after delivery, once the dispute window closes or you confirm. If something goes wrong, an admin can refund or split it.</Lead></Reveal>
-          </div>
+          <Reveal from="right" className="glass order-1 rounded-3xl p-6 sm:p-9 lg:order-3">
+            <Reveal><Eyebrow n="04">Simulated payment</Eyebrow></Reveal>
+            <Reveal delay={80}><Heading>See how payment release works.</Heading></Reveal>
+            <Reveal delay={160}><Lead>ParcelShare simulates a hold at booking and a release after delivery. You can follow the payment status and see how disputes affect it. No real money is collected.</Lead></Reveal>
+          </Reveal>
         </Section>
 
         {/* features */}
         <section data-stage={1} className="px-3 py-10">
-          <div className="dark-zone relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] bg-[#07122b] px-5 py-24 sm:px-12">
-          <div aria-hidden className="pointer-events-none absolute -left-32 -top-40 h-[28rem] w-[28rem] rounded-full bg-blue-500/45 blur-3xl" />
-          <div aria-hidden className="pointer-events-none absolute -bottom-40 right-0 h-[26rem] w-[26rem] rounded-full bg-fuchsia-500/30 blur-3xl" />
-          <div aria-hidden className="pointer-events-none absolute right-1/3 top-1/3 h-72 w-72 rounded-full bg-cyan-400/20 blur-3xl" />
+          <div className="dark-zone relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] glass landing-panel px-5 py-24 sm:px-12">
+          <div aria-hidden className="pointer-events-none absolute -left-32 -top-40 h-[28rem] w-[28rem] rounded-full bg-blue-400/20 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-40 right-0 h-[26rem] w-[26rem] rounded-full bg-blue-400/15 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute right-1/3 top-1/3 h-72 w-72 rounded-full bg-sky-200/10 blur-3xl" />
           <div className="relative mx-auto max-w-6xl">
           <Reveal><Eyebrow n="05">Why it is safe</Eyebrow></Reveal>
           <Reveal delay={80}><Heading>Built so strangers can trust each other.</Heading></Reveal>
@@ -373,7 +374,7 @@ function Landing() {
             {FEATURES.map(([t, d, icon], i0) => (
               <Reveal key={t} delay={(i0 % 3) * 90}>
                 <TiltCard className="h-full">
-                  <span className={`mb-4 grid h-11 w-11 place-items-center rounded-xl ${HUES[i0]}`}><Icon d={icon} /></span>
+                  <span className="glass mb-4 grid h-11 w-11 place-items-center rounded-xl text-slate-700"><Icon d={icon} /></span>
                   <h3 className="font-display text-lg font-semibold text-slate-900">{t}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-500">{d}</p>
                 </TiltCard>
@@ -391,35 +392,37 @@ function Landing() {
         </section>
 
         {/* routes marquee */}
-        <section aria-label="Routes you can travel today" className="relative my-14 -rotate-[1.2deg] scale-x-[1.04] overflow-hidden bg-gradient-to-r from-blue-600 via-indigo-500 to-fuchsia-500 py-9 shadow-[0_30px_60px_-30px_rgba(79,70,229,0.7)]">
+        <section aria-label="Routes you can travel today" className="dark-zone my-14">
+          <Reveal className="glass landing-panel overflow-hidden py-9">
           <p className="mb-4 text-center text-[11px] font-semibold uppercase tracking-[0.3em] text-white/80">Routes you can travel today</p>
           <div className="marquee flex w-max gap-4 whitespace-nowrap">
             {[...CITIES, ...CITIES].map((c, i) => (
-              <span key={i} className="glass flex items-center gap-2.5 rounded-full px-5 py-2 font-display text-lg font-medium text-slate-800"><span className={`h-2 w-2 rounded-full ${DOTS[i % DOTS.length]}`} />{c}</span>
+              <span key={i} className="glass flex items-center gap-2.5 rounded-full px-5 py-2 font-display text-lg font-medium text-slate-800"><span className="h-2 w-2 rounded-full bg-sky-200" />{c}</span>
             ))}
           </div>
           <div className="marquee-rev mt-3 flex w-max gap-4 whitespace-nowrap">
             {[...CITIES].reverse().concat([...CITIES].reverse()).map((c, i) => (
-              <span key={i} className="flex items-center gap-2.5 rounded-full border border-white/40 bg-white/15 px-5 py-2 font-display text-lg font-medium text-white"><span className={`h-2 w-2 rounded-full ${DOTS[(i + 3) % DOTS.length]}`} />{c}</span>
+              <span key={i} className="glass flex items-center gap-2.5 rounded-full px-5 py-2 font-display text-lg font-medium text-slate-800"><span className="h-2 w-2 rounded-full bg-sky-200" />{c}</span>
             ))}
           </div>
+          </Reveal>
         </section>
 
         {/* final CTA */}
         <section data-stage={1} className="px-3 pb-16 pt-6">
-          <div className="dark-zone relative mx-auto flex max-w-6xl flex-col items-center overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-blue-600 via-indigo-600 to-fuchsia-600 px-6 py-24 text-center sm:py-32">
-            <div aria-hidden className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-cyan-300/40 blur-3xl" />
-            <div aria-hidden className="pointer-events-none absolute -bottom-32 -right-16 h-96 w-96 rounded-full bg-orange-400/40 blur-3xl" />
+          <Reveal className="dark-zone glass landing-panel relative mx-auto flex max-w-6xl flex-col items-center overflow-hidden rounded-[2.5rem] px-6 py-24 text-center sm:py-32">
+            <div aria-hidden className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-sky-200/20 blur-3xl" />
+            <div aria-hidden className="pointer-events-none absolute -bottom-32 -right-16 h-96 w-96 rounded-full bg-blue-400/25 blur-3xl" />
             <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.08)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.08)_1px,transparent_1px)] bg-[size:72px_72px] [mask-image:radial-gradient(ellipse_70%_70%_at_50%_50%,black,transparent)]" />
             <div className="relative">
-              <Reveal><h2 className="font-display text-5xl font-semibold leading-[1.02] tracking-tight text-slate-900 sm:text-6xl lg:text-7xl">Your next parcel is <span className="text-amber-300">already travelling.</span></h2></Reveal>
+              <Reveal><h2 className="font-display text-5xl font-semibold leading-[1.02] tracking-tight text-slate-900 sm:text-6xl lg:text-7xl">Your next parcel is <span className="text-cyan-300">already travelling.</span></h2></Reveal>
               <Reveal delay={120}><p className="mx-auto mt-6 max-w-xl text-base text-slate-700 sm:text-lg">Sign up in a minute. Post a trip to earn on a journey you were making anyway, or send something small today.</p></Reveal>
               <Reveal delay={220} className="mt-10 flex flex-wrap justify-center gap-3">
-                <Magnetic><Link to="/register" className="btn-shine inline-block rounded-2xl bg-white px-8 py-4 text-sm font-semibold text-blue-700 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.5)] transition hover:brightness-95 active:scale-[0.98]">Create your account</Link></Magnetic>
-                <Magnetic strength={0.18}><Link to="/login" className="inline-block rounded-2xl border border-white/40 bg-white/10 px-8 py-4 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20">Log in</Link></Magnetic>
+                <Magnetic><Link to="/register" className="glass-action glass-action-light btn-shine inline-block rounded-2xl px-8 py-4 text-sm transition active:scale-[0.98]">Create your account</Link></Magnetic>
+                <Magnetic strength={0.18}><Link to="/login" className="glass-action btn-shine inline-block rounded-2xl px-8 py-4 text-sm transition">Log in</Link></Magnetic>
               </Reveal>
             </div>
-          </div>
+          </Reveal>
         </section>
       </div>
     </div>

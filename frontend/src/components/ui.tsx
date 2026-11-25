@@ -23,11 +23,11 @@ export function PageTitle({ title, sub, right }: { title: string; sub?: string; 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost'
 const VARIANTS: Record<Variant, string> = {
   primary:
-    'btn-shine bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400 bg-[length:200%_auto] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_24px_-10px_rgba(37,99,235,0.8)] hover:bg-right hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_14px_30px_-10px_rgba(37,99,235,0.95)] disabled:opacity-40 disabled:shadow-none',
+    'glass-action btn-shine disabled:opacity-40 disabled:shadow-none',
   secondary:
-    'border border-slate-900/12 bg-slate-900/[0.05] text-slate-800 hover:border-slate-900/25 hover:bg-slate-900/[0.1] disabled:text-slate-400',
+    'glass-action glass-action-light btn-shine disabled:opacity-40',
   danger:
-    'bg-gradient-to-r from-red-500 to-rose-500 text-white shadow-[0_8px_30px_-10px_rgba(244,63,94,0.9)] hover:brightness-110 disabled:opacity-40 disabled:shadow-none',
+    'bg-rose-700 text-white shadow-[0_8px_30px_-10px_rgba(244,63,94,0.9)] hover:brightness-110 disabled:opacity-40 disabled:shadow-none',
   ghost: 'text-indigo-600 hover:bg-slate-900/[0.06]',
 }
 

@@ -10,7 +10,7 @@ export default function TiltCard({ children, className = '', max = 5 }: { childr
 
   function move(e: React.PointerEvent<HTMLDivElement>) {
     const el = ref.current
-    if (!el || e.pointerType !== 'mouse' || document.documentElement.dataset.motion === 'calm') return
+    if (!el || e.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'calm') return
     const r = el.getBoundingClientRect()
     const px = (e.clientX - r.left) / r.width
     const py = (e.clientY - r.top) / r.height
@@ -33,8 +33,8 @@ export default function TiltCard({ children, className = '', max = 5 }: { childr
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{ background: 'radial-gradient(360px circle at var(--lx,50%) var(--ly,0%), rgb(59 130 246 / 0.13), transparent 60%)' }}
+        className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100 motion-reduce:opacity-0"
+        style={{ background: 'radial-gradient(360px circle at var(--lx,50%) var(--ly,0%), rgb(222 240 255 / 0.38), transparent 60%)' }}
       />
       <div className="relative">{children}</div>
     </div>

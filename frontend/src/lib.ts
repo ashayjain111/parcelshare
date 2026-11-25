@@ -71,6 +71,21 @@ export async function api<T = unknown>(path: string, opts: { method?: string; bo
 
 export const fetchConfig = () => api<{ demoMode: boolean }>('/public/config')
 
+export function authLink(page: 'login' | 'register', returnTo: string) {
+  return `/${page}?${new URLSearchParams({ returnTo })}`
+}
+
+export function authReturnTo(value: string | null) {
+  const fallback = '/trips'
+  if (!value?.startsWith('/') || value.startsWith('//') || value.includes('\\')) return fallback
+  try {
+    const url = new URL(value, window.location.origin)
+    return url.origin === window.location.origin ? url.pathname + url.search + url.hash : fallback
+  } catch {
+    return fallback
+  }
+}
+
 /** Authenticated binary download (images can't use a plain <img src> because the API needs the bearer token). */
 export async function apiBlob(path: string): Promise<Blob> {
   const token = getToken()

@@ -2,7 +2,7 @@ import { toast } from '../components/Toast'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Button, Card, Empty, ListSkeleton, ErrorBox, Field, Loading, PageTitle, Person, StatusBadge } from '../components/ui'
 import { api, dateTime, kg, localInput, rupees, toIso } from '../lib'
 import type { BookingView, Category, City, ParcelView, TripMatch } from '../lib'
@@ -10,11 +10,16 @@ import type { BookingView, Category, City, ParcelView, TripMatch } from '../lib'
 export function NewParcel() {
   const nav = useNavigate()
   const qc = useQueryClient()
+  const [params] = useSearchParams()
   const cities = useQuery({ queryKey: ['cities'], queryFn: () => api<City[]>('/cities'), staleTime: Infinity })
   const cats = useQuery({ queryKey: ['categories'], queryFn: () => api<Category[]>('/parcels/categories'), staleTime: Infinity })
-  const [v, setV] = useState({
-    origin: '', dest: '', start: localInput(12), end: localInput(96), category: '', weightKg: '1',
-    description: '', valueRs: '500', recipientName: '', recipientPhone: '',
+  const [v, setV] = useState(() => {
+    const weight = Number(params.get('weight'))
+    return {
+      origin: params.get('from') ?? '', dest: params.get('to') ?? '', start: localInput(12), end: localInput(96),
+      category: '', weightKg: weight >= 0.05 && weight <= 30 ? String(weight) : '1',
+      description: '', valueRs: '500', recipientName: '', recipientPhone: '',
+    }
   })
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value })
   const selected = cats.data?.find((c) => c.id === Number(v.category))

@@ -216,6 +216,13 @@ export function TripDetail() {
         <div className="mt-2 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-indigo-500" style={{ width: `${pct}%` }} /></div>
         <div className="mt-2"><Person u={t.traveller} /></div>
       </Card>
+      {!mine && t.status === 'OPEN' && t.capacityGrams > t.reservedGrams && (
+        <Card className="mb-4">
+          <h2 className="font-display text-lg font-semibold text-slate-900">Send a parcel on this route</h2>
+          <p className="mt-1 text-sm text-slate-600">Post your parcel with a departure window that includes this trip, then choose a match.</p>
+          <Link to={`/parcels/new?from=${t.origin.id}&to=${t.destination.id}`} className="mt-3 inline-flex glass-action btn-shine rounded-xl px-4 py-2.5 text-sm transition">Post a parcel</Link>
+        </Card>
+      )}
       {mine && (
         <>
           <h2 className="mb-2 font-semibold">Parcels that fit this trip</h2>

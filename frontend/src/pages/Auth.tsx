@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth'
 import ErrorBoundary from '../components/ErrorBoundary'
 import { Button, ErrorBox, Field } from '../components/ui'
-import { api } from '../lib'
+import { api, authLink, authReturnTo } from '../lib'
 import { webglAvailable } from '../scene/env'
 
 const MiniParcel = lazy(() => import('../scene/MiniParcel'))
@@ -29,7 +29,7 @@ function AuthShell({ title, sub, children, footer }: { title: string; sub: strin
       </div>
       <div className="hidden text-center lg:col-start-1 lg:row-start-2 lg:block">
         <p className="font-display text-2xl font-semibold text-slate-900">Send it with someone already going there.</p>
-        <p className="mt-1 text-sm text-slate-500">Verified travellers. Payment held until delivery.</p>
+        <p className="mt-1 text-sm text-slate-500">Traveller profiles, one-time handover codes and photo proof.</p>
       </div>
       <div className="glass glow-border rounded-3xl p-7 sm:p-9 lg:col-start-2 lg:row-start-1">
         <h1 className="text-3xl font-semibold tracking-tight text-slate-900">{title}</h1>
@@ -44,6 +44,8 @@ function AuthShell({ title, sub, children, footer }: { title: string; sub: strin
 export function Login() {
   const { login } = useAuth()
   const nav = useNavigate()
+  const [params] = useSearchParams()
+  const returnTo = authReturnTo(params.get('returnTo'))
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<unknown>(null)
@@ -55,7 +57,7 @@ export function Login() {
     setError(null)
     try {
       await login(email, password)
-      nav('/trips')
+      nav(returnTo, { replace: true })
     } catch (err) {
       setError(err)
     } finally {
@@ -64,7 +66,7 @@ export function Login() {
   }
 
   return (
-    <AuthShell title="Welcome back" sub="Log in to manage your trips and parcels." footer={<>New here? <Link to="/register" className="text-indigo-600 hover:underline">Create an account</Link></>}>
+    <AuthShell title="Welcome back" sub="Log in to manage your trips and parcels." footer={<>New here? <Link to={authLink('register', returnTo)} className="text-indigo-600 hover:underline">Create an account</Link></>}>
       <form onSubmit={submit} className="space-y-4">
         <Field label="Email"><input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
         <Field label="Password"><input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
@@ -79,6 +81,8 @@ export function Login() {
 export function Register() {
   const { register } = useAuth()
   const nav = useNavigate()
+  const [params] = useSearchParams()
+  const returnTo = authReturnTo(params.get('returnTo'))
   const [v, setV] = useState({ fullName: '', email: '', phone: '', password: '' })
   const [agreed, setAgreed] = useState(false)
   const [error, setError] = useState<unknown>(null)
@@ -91,7 +95,7 @@ export function Register() {
     setError(null)
     try {
       await register(v)
-      nav('/trips')
+      nav(returnTo, { replace: true })
     } catch (err) {
       setError(err)
     } finally {
@@ -100,7 +104,7 @@ export function Register() {
   }
 
   return (
-    <AuthShell title="Create your account" sub="Free to join. Send a parcel or earn on a trip you are already taking." footer={<>Already registered? <Link to="/login" className="text-indigo-600 hover:underline">Log in</Link></>}>
+    <AuthShell title="Create your account" sub="Free to join. Send a parcel or earn on a trip you are already taking." footer={<>Already registered? <Link to={authLink('login', returnTo)} className="text-indigo-600 hover:underline">Log in</Link></>}>
       <form onSubmit={submit} className="space-y-4">
         <Field label="Full name"><input required autoComplete="name" value={v.fullName} onChange={set('fullName')} /></Field>
         <Field label="Email"><input type="email" required autoComplete="email" value={v.email} onChange={set('email')} /></Field>
