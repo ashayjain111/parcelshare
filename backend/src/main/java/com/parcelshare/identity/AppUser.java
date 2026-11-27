@@ -51,6 +51,7 @@ public class AppUser {
 
     private boolean emailVerified;
     private String verifyToken;
+    private Instant verifyExpiresAt;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "traveller_verification", nullable = false)

@@ -93,9 +93,9 @@ mode is off, and it must never be enabled in production.
 - **Motion preference**: "Calm" (default when the OS asks for reduced motion: the story still follows your scroll, ambient spinning is turned
   right down) or "Full". A toggle at the bottom-left of every page switches it and remembers the choice
 
-## Email setup (optional, free)
+## Email setup for public signup
 
-Without any setup, emails are only printed in the backend log. To send real mail, create a free account with an SMTP
+Public signup requires Gmail inbox verification and a configured mail sender. On Render, use BREVO_API_KEY and MAIL_FROM for HTTPS delivery. For SMTP, create an account with an SMTP
 provider (for example Brevo, 300 emails/day free) and set these environment variables on the backend:
 
 ```
@@ -109,7 +109,7 @@ MAIL_FROM=<a sender address you have verified with the provider>
 FRONTEND_URL=https://your-frontend-url
 ```
 
-Also set `REQUIRE_EMAIL_VERIFICATION=true` once email works, so new accounts must confirm their address before they can
+New public accounts must confirm their Gmail address before they can
 post trips or parcels.
 
 ## Roadmap

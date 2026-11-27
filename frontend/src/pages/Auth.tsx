@@ -47,6 +47,7 @@ export function Login() {
   const [params] = useSearchParams()
   const returnTo = authReturnTo(params.get('returnTo'))
   const [email, setEmail] = useState('')
+  const [notice, setNotice] = useState(params.has('checkInbox') ? 'Check your Gmail inbox for the verification link. Then come back to log in.' : '')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
@@ -65,6 +66,20 @@ export function Login() {
     }
   }
 
+  async function resend() {
+    setBusy(true)
+    setError(null)
+    setNotice('')
+    try {
+      const result = await api<{ status: string }>('/auth/resend-verification', { body: { email, password } })
+      setNotice(result.status)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <AuthShell title="Welcome back" sub="Log in to manage your trips and parcels." footer={<>New here? <Link to={authLink('register', returnTo)} className="text-indigo-600 hover:underline">Create an account</Link></>}>
       <form onSubmit={submit} className="space-y-4">
@@ -72,6 +87,10 @@ export function Login() {
         <Field label="Password"><input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
         <div className="text-right"><Link to="/forgot" className="text-xs text-slate-500 hover:text-indigo-600">Forgot password?</Link></div>
         <ErrorBox error={error} />
+        {notice && <p role="status" className="text-sm text-slate-700">{notice}</p>}
+        <Button type="button" variant="ghost" disabled={busy || !email || !password} onClick={resend}>
+          Resend verification email
+        </Button>
         <Button disabled={busy} className="w-full py-3">{busy ? 'Logging in…' : 'Log in'}</Button>
       </form>
     </AuthShell>
@@ -94,8 +113,8 @@ export function Register() {
     setBusy(true)
     setError(null)
     try {
-      await register(v)
-      nav(returnTo, { replace: true })
+      const signedIn = await register(v)
+      nav(signedIn ? returnTo : authLink('login', returnTo) + '&checkInbox=1', { replace: true })
     } catch (err) {
       setError(err)
     } finally {
@@ -107,7 +126,7 @@ export function Register() {
     <AuthShell title="Create your account" sub="Free to join. Send a parcel or earn on a trip you are already taking." footer={<>Already registered? <Link to={authLink('login', returnTo)} className="text-indigo-600 hover:underline">Log in</Link></>}>
       <form onSubmit={submit} className="space-y-4">
         <Field label="Full name"><input required autoComplete="name" value={v.fullName} onChange={set('fullName')} /></Field>
-        <Field label="Email"><input type="email" required autoComplete="email" value={v.email} onChange={set('email')} /></Field>
+        <Field label="Email" hint="Use a Gmail address you can access."><input type="email" required autoComplete="email" value={v.email} onChange={set('email')} /></Field>
         <Field label="Phone" hint="Only shared with the other person after a booking is accepted.">
           <input autoComplete="tel" value={v.phone} onChange={set('phone')} />
         </Field>

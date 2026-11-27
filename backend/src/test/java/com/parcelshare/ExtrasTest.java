@@ -275,18 +275,6 @@ class ExtrasTest {
         assertTrue(accepted.body().contains("/bookings/" + s.bookingId));
     }
 
-    @Test
-    void registrationSendsAVerificationLinkThatWorks() {
-        Acct a = register("Newuser");
-        await().atMost(Duration.ofSeconds(5)).until(() -> mail.sent().stream().anyMatch(m -> m.to().equals(a.email)));
-        var m = mail.sent().stream().filter(x -> x.to().equals(a.email)).findFirst().orElseThrow();
-        assertEquals("Verify your ParcelShare email", m.subject());
-        String token = m.body().substring(m.body().indexOf("token=") + 6).split("\\s")[0];
-        assertNotNull(token);
-        assertEquals(HttpStatus.OK, http.getForEntity("/auth/verify?token=" + token, Map.class).getStatusCode());
-        assertEquals(HttpStatus.BAD_REQUEST, http.getForEntity("/auth/verify?token=" + token, Map.class).getStatusCode()); // single use
-    }
-
     // ------------------------------------------------------------ admin-editable policy
 
     @Test

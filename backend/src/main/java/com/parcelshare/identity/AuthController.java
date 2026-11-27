@@ -8,27 +8,23 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.Map;
-import java.util.UUID;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
 public class AuthController {
-
-    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
     public record RegisterRequest(@NotBlank @Email String email,
                                   @NotBlank @Size(min = 8, max = 72) String password,
@@ -40,6 +36,9 @@ public class AuthController {
     }
 
     public record AuthResponse(String token, UserDto user) {
+    }
+
+    public record VerifyRequest(@NotBlank @Size(max = 64) String token) {
     }
 
     public record ForgotRequest(@NotBlank @Email String email) {
@@ -57,7 +56,11 @@ public class AuthController {
     @PostMapping("/register")
     @Transactional
     public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest req) {
-        String email = req.email().trim().toLowerCase();
+        String email = req.email().trim().toLowerCase(Locale.ROOT);
+        boolean verificationRequired = EmailAccess.required(props);
+        if (verificationRequired && !EmailAccess.isGmail(email)) {
+            throw ApiException.bad("Use a Gmail address ending in @gmail.com.");
+        }
         if (users.existsByEmailIgnoreCase(email)) {
             throw ApiException.conflict("An account with this email already exists");
         }
@@ -66,26 +69,60 @@ public class AuthController {
         u.setFullName(req.fullName().trim());
         u.setPhone(req.phone());
         u.setPasswordHash(encoder.encode(req.password()));
-        u.setEmailVerified(!props.requireEmailVerification());
-        u.setVerifyToken(UUID.randomUUID().toString().replace("-", ""));
+        u.setEmailVerified(!verificationRequired);
         users.save(u);
-        String link = props.frontendUrl() + "/verify?token=" + u.getVerifyToken();
-        log.info("Email verification link for {}: {}", email, link);
-        mail.send(email, "Verify your ParcelShare email",
-                "Hi " + u.getFullName() + ",\n\nWelcome to ParcelShare. Please confirm your email address:\n" + link
-                        + "\n\nIf you did not sign up, you can ignore this message.");
-        return ResponseEntity.status(HttpStatus.CREATED).body(new AuthResponse(jwt.issue(u), UserDto.of(u)));
+        if (verificationRequired) {
+            sendVerification(u);
+        }
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new AuthResponse(verificationRequired ? null : jwt.issue(u), UserDto.of(u)));
     }
 
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest req) {
-        AppUser u = users.findByEmailIgnoreCase(req.email().trim())
+        AppUser u = authenticate(req, users.findByEmailIgnoreCase(req.email().trim()));
+        if (!EmailAccess.canSignIn(u, props)) {
+            if (!EmailAccess.isGmail(u.getEmail())) {
+                throw ApiException.forbidden("ParcelShare requires an account with a Gmail address.");
+            }
+            throw ApiException.forbidden("Verify your Gmail inbox before signing in. You can resend the verification link below.");
+        }
+        return new AuthResponse(jwt.issue(u), UserDto.of(u));
+    }
+
+    @PostMapping("/resend-verification")
+    @Transactional
+    public Map<String, String> resendVerification(@Valid @RequestBody LoginRequest req) {
+        AppUser u = authenticate(req, users.findForVerification(req.email().trim()));
+        if (!EmailAccess.canSignIn(u, props) && EmailAccess.isGmail(u.getEmail())) {
+            sendVerification(u);
+        }
+        return Map.of("status", "If this Gmail address needs verification, a fresh link is on its way.");
+    }
+
+    private AppUser authenticate(LoginRequest req, java.util.Optional<AppUser> account) {
+        AppUser u = account
                 .filter(x -> encoder.matches(req.password(), x.getPasswordHash()))
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
         if (u.getStatus() != AppUser.Status.ACTIVE) {
             throw ApiException.forbidden("This account is suspended");
         }
-        return new AuthResponse(jwt.issue(u), UserDto.of(u));
+        return u;
+    }
+
+    private void sendVerification(AppUser user) {
+        // Keep a recently sent link valid if the user clicks resend again immediately.
+        if (user.getVerifyExpiresAt() != null
+                && user.getVerifyExpiresAt().isAfter(Instant.now().plus(1439, ChronoUnit.MINUTES))) {
+            return;
+        }
+        String token = Tokens.random();
+        user.setEmailVerified(false);
+        user.setVerifyToken(Tokens.sha256(token));
+        user.setVerifyExpiresAt(Instant.now().plus(1, ChronoUnit.DAYS));
+        String link = props.frontendUrl() + "/verify?token=" + token;
+        mail.sendVerification(user.getEmail(), "Welcome to ParcelShare. Confirm your Gmail address within 24 hours:\n"
+                + link + "\n\nIf you did not sign up, you can ignore this message.");
     }
 
     /**
@@ -100,7 +137,6 @@ public class AuthController {
             u.setResetTokenHash(Tokens.sha256(token));
             u.setResetExpiresAt(java.time.Instant.now().plus(1, java.time.temporal.ChronoUnit.HOURS));
             String link = props.frontendUrl() + "/reset?token=" + token;
-            log.info("Password reset link for {}: {}", u.getEmail(), link);
             mail.send(u.getEmail(), "Reset your ParcelShare password",
                     "Hi " + u.getFullName() + ",\n\nUse this link to choose a new password (valid for 1 hour):\n" + link
                             + "\n\nIf you did not ask for this, you can ignore this message. Your password has not changed.");
@@ -121,12 +157,16 @@ public class AuthController {
         return Map.of("status", "Password updated. You can log in now.");
     }
 
-    @GetMapping("/verify")
+    @PostMapping("/verify")
     @Transactional
-    public Map<String, String> verify(@RequestParam String token) {
-        AppUser u = users.findByVerifyToken(token).orElseThrow(() -> ApiException.bad("Invalid verification link"));
+    public Map<String, String> verify(@Valid @RequestBody VerifyRequest req) {
+        AppUser u = users.findByVerifyToken(Tokens.sha256(req.token()))
+                .filter(user -> user.getStatus() == AppUser.Status.ACTIVE && EmailAccess.isGmail(user.getEmail()))
+                .filter(user -> user.getVerifyExpiresAt() != null && user.getVerifyExpiresAt().isAfter(Instant.now()))
+                .orElseThrow(() -> ApiException.bad("This verification link is invalid or has expired."));
         u.setEmailVerified(true);
         u.setVerifyToken(null);
+        u.setVerifyExpiresAt(null);
         return Map.of("status", "verified");
     }
 }

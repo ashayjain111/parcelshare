@@ -29,19 +29,20 @@ The free instance sleeps after about 15 idle minutes; the first request then tak
 ## 3. Website: Vercel
 Import the repo, **Root Directory `frontend`** (framework: Vite). Add `VITE_API_URL` = your Render address (no trailing slash). Deploy, then put the resulting address into Render's `CORS_ORIGINS` and `FRONTEND_URL`.
 
-## 4. Email (optional): Brevo
-Render free web services block outbound SMTP on port 587. Use a Render instance with SMTP access for the configuration below. Create a Brevo account, verify a sender address, and copy the SMTP login and key from *SMTP & API*. Then add to Render:
+## 4. Gmail verification and email delivery
+Public signup requires an @gmail.com address and a confirmation link. Configure transactional email before deploying.
+On the free Render service, use Brevo's HTTPS API. Verify your sender in Brevo and add these backend environment variables:
 
 ```
-SPRING_MAIL_HOST=smtp-relay.brevo.com
-SPRING_MAIL_PORT=587
-SPRING_MAIL_USERNAME=<SMTP login>
-SPRING_MAIL_PASSWORD=<SMTP key>
-SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH=true
-SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE=true
+BREVO_API_KEY=<Brevo API key>
 MAIL_FROM=<verified sender address>
-REQUIRE_EMAIL_VERIFICATION=true   # only after you have confirmed emails arrive
+FRONTEND_URL=https://parcelshare.vercel.app
 ```
+
+SMTP remains available with the Spring Mail environment variables on a host that allows SMTP.
+Test delivery to a real Gmail inbox, confirm the link, and then sign in. Existing Gmail users who never confirmed
+can enter their credentials and use Resend verification email. Existing non-Gmail public accounts cannot sign in.
+The configured admin account remains available. Keep ALLOW_DEV_DEFAULTS disabled in production.
 
 ## 5. Government identity verification: DigiLocker (optional, needs approval)
 Travellers can verify instantly with DigiLocker instead of waiting for a manual admin check. The whole flow is built and tested

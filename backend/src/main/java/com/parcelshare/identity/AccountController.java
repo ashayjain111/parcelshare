@@ -117,6 +117,7 @@ public class AccountController {
         u.setPhone(null);
         u.setPasswordHash(encoder.encode(UUID.randomUUID().toString()));
         u.setVerifyToken(null);
+        u.setVerifyExpiresAt(null);
         u.setResetTokenHash(null);
         u.setResetExpiresAt(null);
         u.setVerificationNote(null);

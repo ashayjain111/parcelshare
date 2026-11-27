@@ -7,7 +7,7 @@ interface AuthState {
   user: User | null
   loading: boolean
   login: (email: string, password: string) => Promise<void>
-  register: (v: { email: string; password: string; fullName: string; phone: string }) => Promise<void>
+  register: (v: { email: string; password: string; fullName: string; phone: string }) => Promise<boolean>
   logout: () => void
   refresh: () => Promise<void>
 }
@@ -48,9 +48,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(r.user)
       },
       register: async (v) => {
-        const r = await api<{ token: string; user: User }>('/auth/register', { body: v })
+        const r = await api<{ token: string | null; user: User }>('/auth/register', { body: v })
+        if (!r.token) return false
         setToken(r.token)
         setUser(r.user)
+        return true
       },
       logout: () => {
         setToken(null)
