@@ -5,7 +5,7 @@ import { EVENT_LABELS, dateTime } from '../lib'
 import type { EventView, UserSummary } from '../lib'
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`glass rounded-2xl p-5 ${className}`}>{children}</div>
+  return <div className={`glass min-w-0 rounded-2xl p-4 sm:p-5 ${className}`}>{children}</div>
 }
 
 export function PageTitle({ title, sub, right }: { title: string; sub?: string; right?: ReactNode }) {
@@ -39,14 +39,14 @@ export function Button({
   return (
     <button
       {...rest}
-      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-300 active:scale-[0.98] disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex min-h-11 max-w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-300 active:scale-[0.98] disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`}
     />
   )
 }
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <label className="block">
+    <label className="block min-w-0">
       <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-500">{label}</span>
       {children}
       {hint && <span className="mt-1.5 block text-xs text-slate-500">{hint}</span>}

@@ -10,7 +10,7 @@ export default function TiltCard({ children, className = '', max = 5 }: { childr
 
   function move(e: React.PointerEvent<HTMLDivElement>) {
     const el = ref.current
-    if (!el || e.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'calm') return
+    if (!el || e.pointerType !== 'mouse') return
     const r = el.getBoundingClientRect()
     const px = (e.clientX - r.left) / r.width
     const py = (e.clientY - r.top) / r.height

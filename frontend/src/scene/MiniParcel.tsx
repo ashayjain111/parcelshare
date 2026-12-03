@@ -2,7 +2,6 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import type { PointerEvent, RefObject } from 'react'
 import type * as THREE from 'three'
-import { currentMotion } from '../motion'
 import { Dust, ParcelModel, Studio } from './parts'
 
 type Hover = { active: boolean; x: number; y: number }
@@ -66,13 +65,12 @@ function Spinner({ pointer }: { pointer: RefObject<Hover> }) {
     const group = g.current
     const burst = fragments.current
     if (!group || !burst) return
-    const fullMotion = currentMotion() === 'full'
     const hover = pointer.current
-    const blend = fullMotion ? 1 - Math.exp(-Math.min(delta, 0.05) * 10) : 1
-    const target = fullMotion && hover.active ? 1 : 0
+    const blend = 1 - Math.exp(-Math.min(delta, 0.05) * 10)
+    const target = hover.active ? 1 : 0
     amount.current += (target - amount.current) * blend
     const warp = amount.current
-    const sway = fullMotion ? Math.sin(clock.elapsedTime * 0.5) * 0.12 : 0
+    const sway = Math.sin(clock.elapsedTime * 0.5) * 0.12
     group.position.x += (sway + hover.x * 0.15 * warp - group.position.x) * blend
     group.rotation.x += (-hover.y * 0.32 * warp - group.rotation.x) * blend
     group.rotation.y += (hover.x * 0.46 * warp - group.rotation.y) * blend

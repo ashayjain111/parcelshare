@@ -137,7 +137,7 @@ export function NewTrip() {
             <Field label="To"><select required value={v.dest} onChange={set('dest')}><option value="">Select</option>{cities?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
           </div>
           <Field label="Departure" hint="Local time"><input type="datetime-local" required value={v.departs} onChange={set('departs')} /></Field>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Travelling by" hint="No flights">
               <select value={v.mode} onChange={set('mode')}><option value="BUS">Bus</option><option value="TRAIN">Train</option><option value="CAR">Car</option></select>
             </Field>

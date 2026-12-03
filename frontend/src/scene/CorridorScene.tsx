@@ -5,7 +5,7 @@ import type { MutableRefObject, RefObject } from 'react'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { seeded } from './env'
-import { Dust, GLOW_CYAN, GLOW_INDIGO, Nebula, ParcelModel, Studio, motion } from './parts'
+import { Dust, GLOW_CYAN, GLOW_INDIGO, Nebula, ParcelModel, Studio } from './parts'
 
 /**
  * Scroll-driven fly-through. One parcel travels a curve through four stages that match the story on the page:
@@ -105,7 +105,7 @@ function NetworkStage({ groupRef }: { groupRef: RefObject<THREE.Group | null> })
   const pulses = useRef<(THREE.Mesh | null)[]>([])
 
   useFrame((s) => {
-    const t = s.clock.elapsedTime * (0.2 + 0.8 * motion.amb)
+    const t = s.clock.elapsedTime
     arcs.forEach((c, i) => {
       const p = pulses.current[i]
       if (p) p.position.copy(c.getPoint((t * (0.12 + (i % 5) * 0.03) + i * 0.37) % 1))
@@ -189,11 +189,11 @@ function HandoverStage({ groupRef }: { groupRef: RefObject<THREE.Group | null> }
   }, [cells])
 
   useFrame((s, dt) => {
-    const a = motion.amb
-    if (ring0.current) ring0.current.rotation.x += dt * 0.7 * a
-    if (ring1.current) ring1.current.rotation.y += dt * 0.55 * a
-    if (ring2.current) ring2.current.rotation.z += dt * 0.35 * a
-    const t = s.clock.elapsedTime * (0.2 + 0.8 * a)
+
+    if (ring0.current) ring0.current.rotation.x += dt * 0.7
+    if (ring1.current) ring1.current.rotation.y += dt * 0.55
+    if (ring2.current) ring2.current.rotation.z += dt * 0.35
+    const t = s.clock.elapsedTime
     if (beam.current) beam.current.position.y = Math.sin(t * 1.7) * 0.85
     if (qr.current) qr.current.position.y = 0.2 + Math.sin(t * 0.8) * 0.06
   })
@@ -282,7 +282,7 @@ function ArrivalStage({ groupRef, tRef, count }: { groupRef: RefObject<THREE.Gro
     const time = s.clock.elapsedTime
     ripples.current.forEach((r, i) => {
       if (!r) return
-      const k = (time * 0.28 * (0.25 + 0.75 * motion.amb) + i / 4) % 1
+      const k = (time * 0.28 + i / 4) % 1
       r.scale.setScalar(0.4 + k * 6)
       ;(r.material as THREE.MeshBasicMaterial).opacity = (1 - k) * 0.3
     })
@@ -319,7 +319,7 @@ function ArrivalStage({ groupRef, tRef, count }: { groupRef: RefObject<THREE.Gro
 
 // ------------------------------------------------------------------ rig: parcel + camera
 
-function Rig({ progress, mobile, calm }: { progress: MutableRefObject<number>; mobile: boolean; calm: boolean }) {
+function Rig({ progress, mobile }: { progress: MutableRefObject<number>; mobile: boolean }) {
   const tRef = useRef(0)
   const parcel = useRef<THREE.Group>(null)
   const net = useRef<THREE.Group>(null)
@@ -347,8 +347,8 @@ function Rig({ progress, mobile, calm }: { progress: MutableRefObject<number>; m
       parcel.current.position.copy(tmpA)
       // the parcel leans toward the pointer, like it is curious about you
       const lean = 1 - Math.exp(-d * 4)
-      parcel.current.rotation.x += (-mouse.y * 0.2 * motion.amb - parcel.current.rotation.x) * lean
-      parcel.current.rotation.y += (mouse.x * 0.3 * motion.amb - parcel.current.rotation.y) * lean
+      parcel.current.rotation.x += (-mouse.y * 0.2 - parcel.current.rotation.x) * lean
+      parcel.current.rotation.y += (mouse.x * 0.3 - parcel.current.rotation.y) * lean
       const e = 1 - Math.pow(1 - intro.current, 3)
       const back = 1 + 1.70158 * Math.pow(intro.current - 1, 3) + 1.70158 * Math.pow(intro.current - 1, 2)
       parcel.current.scale.setScalar(Math.max(0.001, (mobile ? 1.0 : 1.45) * (1 - 0.38 * sstep(0, 0.12, t)) * (e < 1 ? back : 1)))
@@ -380,7 +380,7 @@ function Rig({ progress, mobile, calm }: { progress: MutableRefObject<number>; m
     <>
       <group ref={parcel}>
         <ParcelModel />
-        <Sparkles count={mobile ? 22 : 48} scale={[3.6, 2.8, 3.6]} size={mobile ? 1.6 : 2.2} speed={calm ? 0.04 : 0.4} opacity={0.95} noise={0.5} color="#3b82f6" />
+        <Sparkles count={mobile ? 22 : 48} scale={[3.6, 2.8, 3.6]} size={mobile ? 1.6 : 2.2} speed={0.4} opacity={0.95} noise={0.5} color="#3b82f6" />
       </group>
       <NetworkStage groupRef={net} />
       <HandoverStage groupRef={hand} />
@@ -390,10 +390,7 @@ function Rig({ progress, mobile, calm }: { progress: MutableRefObject<number>; m
   )
 }
 
-export default function CorridorScene({ progress, mobile, calm }: { progress: MutableRefObject<number>; mobile: boolean; calm: boolean }) {
-  useEffect(() => {
-    motion.amb = calm ? 0.12 : 1
-  }, [calm])
+export default function CorridorScene({ progress, mobile }: { progress: MutableRefObject<number>; mobile: boolean }) {
 
   useEffect(() => {
     const move = (e: PointerEvent) => {
@@ -425,7 +422,7 @@ export default function CorridorScene({ progress, mobile, calm }: { progress: Mu
         ]}
       />
       <Dust count={mobile ? 900 : 2300} box={dust} />
-      <Rig progress={progress} mobile={mobile} calm={calm} />
+      <Rig progress={progress} mobile={mobile} />
     </Canvas>
   )
 }

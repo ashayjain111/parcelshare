@@ -90,8 +90,6 @@ mode is off, and it must never be enabled in production.
 - **API docs** at `/swagger-ui.html`; a GitHub Actions cron keeps the free server awake (`.github/workflows/keepalive.yml`)
 - **Identity verification** with DigiLocker (activates when API Setu credentials are added; a clearly labelled demo version works now). Stores only a verified name and reference id, never an Aadhaar number. See DEPLOY.md
 - **Smooth navigation**: every screen is its own lazily loaded chunk, warmed in the background when the browser is idle; page, toast and menu transitions use Motion
-- **Motion preference**: "Calm" (default when the OS asks for reduced motion: the story still follows your scroll, ambient spinning is turned
-  right down) or "Full". A toggle at the bottom-left of every page switches it and remembers the choice
 
 ## Email setup for public signup
 

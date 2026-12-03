@@ -7,7 +7,6 @@ import ErrorBoundary from '../components/ErrorBoundary'
 import Magnetic from '../components/Magnetic'
 import Reveal from '../components/Reveal'
 import TiltCard from '../components/TiltCard'
-import { useMotion } from '../motion'
 import { webglAvailable } from '../scene/env'
 
 // The 3D scene is large (three.js), so it loads after the page shell and only on this screen.
@@ -32,7 +31,7 @@ const shadow = '[text-shadow:0_1px_28px_rgb(255_255_255/0.95)]'
 
 function Section({ id, stage, side = 'left', children, className = '' }: { id?: string; stage: number; side?: 'left' | 'right'; children: ReactNode; className?: string }) {
   return (
-    <section id={id} data-stage={stage} className={`relative mx-auto flex min-h-[105svh] max-w-6xl items-center px-5 py-24 ${side === 'right' ? 'md:justify-end' : ''} ${className}`}>
+    <section id={id} data-stage={stage} className={`relative mx-auto flex max-w-6xl flex-col items-stretch px-4 py-8 sm:px-5 lg:min-h-[105svh] lg:flex-row lg:items-center lg:py-24 ${side === 'right' ? 'md:justify-end' : ''} ${className}`}>
       {children}
     </section>
   )
@@ -187,8 +186,6 @@ function Landing() {
   const progress = useRef(0)
   const story = useRef<HTMLDivElement>(null)
   const [gl] = useState(webglAvailable)
-  const [mode] = useMotion()
-  const calm = mode === 'calm'
   const [mobile, setMobile] = useState(() => window.innerWidth < 768)
 
   useEffect(() => {
@@ -200,7 +197,7 @@ function Landing() {
   useEffect(() => {
     const container = story.current
     if (!container) return
-    const lenis = calm ? null : new Lenis({ lerp: 0.085, wheelMultiplier: 0.95, autoRaf: true, anchors: true })
+    const lenis = mobile ? null : new Lenis({ lerp: 0.085, wheelMultiplier: 0.95, autoRaf: true, anchors: true })
     const sections = [...container.querySelectorAll<HTMLElement>('[data-stage]')]
     let stops: { y: number; t: number }[] = []
     const updateProgress = () => {
@@ -233,7 +230,7 @@ function Landing() {
       window.removeEventListener('scroll', updateProgress)
       lenis?.destroy()
     }
-  }, [calm])
+  }, [mobile])
 
   return (
     <div className="relative">
@@ -242,7 +239,7 @@ function Landing() {
         <div className="pointer-events-none fixed inset-0 z-0" aria-hidden>
           <Suspense fallback={null}>
             <ErrorBoundary fallback={null}>
-              <CorridorScene progress={progress} mobile={mobile} calm={calm} />
+              <CorridorScene progress={progress} mobile={mobile} />
             </ErrorBoundary>
           </Suspense>
         </div>
@@ -250,14 +247,14 @@ function Landing() {
 
       <div ref={story} className="relative z-10">
         {/* 00 hero */}
-        <Section stage={0} className={`min-h-[100svh] ${mobile ? 'items-end pb-24' : 'pb-44 pt-28'}`}>
+        <Section stage={0} className="landing-hero gap-6 pt-10 lg:min-h-[100svh] lg:pb-44 lg:pt-28">
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgb(37_99_235/0.07)_1px,transparent_1px),linear-gradient(90deg,rgb(37_99_235/0.07)_1px,transparent_1px)] bg-[size:84px_84px] [mask-image:radial-gradient(ellipse_70%_60%_at_30%_50%,black,transparent)]"
           />
           <div className="relative max-w-xl">
             <Reveal delay={90}>
-              <h1 aria-label="Send it with someone already going there." className={`hero-kinetic font-display text-5xl font-semibold leading-[1.0] tracking-[-0.025em] text-slate-900 sm:text-6xl lg:text-[5.4rem] ${shadow}`}>
+              <h1 aria-label="Send it with someone already going there." className={`hero-kinetic font-display text-[clamp(2.4rem,10vw,3.75rem)] font-semibold leading-[1.04] tracking-[-0.025em] text-slate-900 sm:text-6xl lg:text-[5.4rem] ${shadow}`}>
                 <span aria-hidden><Words text="Send it with someone" /><Words text="already going there." className="text-gradient" start={4} /></span>
               </h1>
             </Reveal>
@@ -267,7 +264,7 @@ function Landing() {
                 and photo proof at handover and delivery.
               </p>
             </Reveal>
-            <Reveal delay={270} className="mt-9 flex flex-wrap items-center gap-3">
+            <Reveal delay={270} className="mt-6 flex flex-wrap sm:mt-9 items-center gap-3">
               <Magnetic>
                 <Link to="/find" className="glass-action btn-shine btn-ring inline-block rounded-2xl px-7 py-3.5 text-sm transition active:scale-[0.98]">
                   Find a trip
@@ -303,7 +300,7 @@ function Landing() {
               </span>
             ))}
           </div>
-          <nav aria-label="Explore the parcel journey" className="glass absolute inset-x-5 bottom-6 grid grid-cols-3 gap-px overflow-hidden rounded-2xl text-left">
+          <nav aria-label="Explore the parcel journey" className="glass relative grid lg:absolute lg:inset-x-5 lg:bottom-6 grid-cols-3 gap-px overflow-hidden rounded-2xl text-left">
             {[['01', 'Match', 'Compare available trips', 'match'], ['02', 'Handover', 'Confirm with a one-time code', 'handover'], ['03', 'Delivery', 'Follow the custody timeline', 'delivery']].map(([n, t, d, id], k) => (
               <a href={`#${id}`} key={id} className="journey-stop group flex min-w-0 items-center gap-2 px-3 py-3 focus-visible:outline-offset-[-3px] sm:gap-4 sm:px-6 sm:py-5">
                 <span aria-hidden className="numeral hidden text-3xl leading-none sm:block" style={{ '--nc': ['#7135d2', '#bd4f26', '#087068'][k] } as React.CSSProperties}>{n}</span>
@@ -318,19 +315,19 @@ function Landing() {
         </Section>
 
         {/* 01 match */}
-        <Section id="match" stage={0.3} className="gap-10 lg:grid lg:grid-cols-[minmax(0,26rem)_1fr_minmax(0,25rem)]">
+        <Section id="match" stage={0.3} className="gap-5 lg:grid lg:gap-10 lg:grid-cols-[minmax(0,26rem)_1fr_minmax(0,25rem)]">
           <Reveal from="left" className="glass rounded-3xl p-6 sm:p-9">
             <Reveal><Eyebrow n="01">Match</Eyebrow></Reveal>
             <Reveal delay={80}><Heading>Travellers post trips. Parcels find them.</Heading></Reveal>
             <Reveal delay={160}><Lead>Hard rules decide who can carry it: route, date, capacity, verified identity. Then every candidate gets an explainable score, so you see exactly why one traveller ranks above another.</Lead></Reveal>
           </Reveal>
           <div className="hidden lg:block" />
-          <Reveal from="right" delay={160} className="mt-10 flex lg:mt-0 lg:justify-end"><MatchCard /></Reveal>
+          <Reveal from="right" delay={160} className="flex lg:justify-end"><MatchCard /></Reveal>
         </Section>
 
         {/* 02 handover */}
-        <Section id="handover" stage={0.57} className="gap-10 lg:grid lg:grid-cols-[minmax(0,25rem)_1fr_minmax(0,26rem)]">
-          <Reveal from="left" delay={160} className="order-2 mt-10 flex lg:order-1 lg:mt-0"><HandoverCard /></Reveal>
+        <Section id="handover" stage={0.57} className="gap-5 lg:grid lg:gap-10 lg:grid-cols-[minmax(0,25rem)_1fr_minmax(0,26rem)]">
+          <Reveal from="left" delay={160} className="order-2 flex lg:order-1"><HandoverCard /></Reveal>
           <div className="order-2 hidden lg:block" />
           <Reveal from="right" className="glass order-1 rounded-3xl p-6 sm:p-9 lg:order-3">
             <Reveal><Eyebrow n="02">Hand over</Eyebrow></Reveal>
@@ -340,19 +337,19 @@ function Landing() {
         </Section>
 
         {/* 03 chain */}
-        <Section id="delivery" stage={0.79} className="gap-10 lg:grid lg:grid-cols-[minmax(0,26rem)_1fr_minmax(0,25rem)]">
+        <Section id="delivery" stage={0.79} className="gap-5 lg:grid lg:gap-10 lg:grid-cols-[minmax(0,26rem)_1fr_minmax(0,25rem)]">
           <Reveal from="left" className="glass rounded-3xl p-6 sm:p-9">
             <Reveal><Eyebrow n="03">Chain of custody</Eyebrow></Reveal>
             <Reveal delay={80}><Heading>Every step, sealed into a chain.</Heading></Reveal>
             <Reveal delay={160}><Lead>Each event carries the fingerprint of the one before it, photos included. Change anything after the fact and the chain breaks, so disputes are settled on evidence, not on who shouts louder.</Lead></Reveal>
           </Reveal>
           <div className="hidden lg:block" />
-          <Reveal from="right" delay={160} className="mt-10 flex lg:mt-0 lg:justify-end"><ChainCard /></Reveal>
+          <Reveal from="right" delay={160} className="flex lg:justify-end"><ChainCard /></Reveal>
         </Section>
 
         {/* 04 paid */}
-        <Section stage={0.93} className="gap-10 lg:grid lg:grid-cols-[minmax(0,25rem)_1fr_minmax(0,26rem)]">
-          <Reveal from="left" delay={160} className="order-2 mt-10 flex lg:order-1 lg:mt-0"><PayCard /></Reveal>
+        <Section stage={0.93} className="gap-5 lg:grid lg:gap-10 lg:grid-cols-[minmax(0,25rem)_1fr_minmax(0,26rem)]">
+          <Reveal from="left" delay={160} className="order-2 flex lg:order-1"><PayCard /></Reveal>
           <div className="order-2 hidden lg:block" />
           <Reveal from="right" className="glass order-1 rounded-3xl p-6 sm:p-9 lg:order-3">
             <Reveal><Eyebrow n="04">Simulated payment</Eyebrow></Reveal>
@@ -363,7 +360,7 @@ function Landing() {
 
         {/* features */}
         <section data-stage={1} className="px-3 py-10">
-          <div className="dark-zone relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] glass landing-panel px-5 py-24 sm:px-12">
+          <div className="dark-zone relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] glass landing-panel px-5 py-12 sm:px-12 lg:py-24">
           <div aria-hidden className="pointer-events-none absolute -left-32 -top-40 h-[28rem] w-[28rem] rounded-full bg-blue-400/20 blur-3xl" />
           <div aria-hidden className="pointer-events-none absolute -bottom-40 right-0 h-[26rem] w-[26rem] rounded-full bg-blue-400/15 blur-3xl" />
           <div aria-hidden className="pointer-events-none absolute right-1/3 top-1/3 h-72 w-72 rounded-full bg-sky-200/10 blur-3xl" />

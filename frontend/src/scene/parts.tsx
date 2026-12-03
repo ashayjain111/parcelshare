@@ -5,9 +5,6 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { seeded } from './env'
 
-/** Ambient animation speed: 1 in full-motion mode, much lower in calm mode. Scroll-driven motion is unaffected. */
-export const motion = { amb: 1 }
-
 export const GLOW_CYAN = new THREE.Color('#38bdf8')
 export const GLOW_INDIGO = new THREE.Color('#2563eb')
 
@@ -64,12 +61,12 @@ export function ParcelModel({ spin = 0.32 }: { spin?: number }) {
 
   useFrame((s, dt) => {
     if (body.current) {
-      body.current.rotation.y += dt * spin * motion.amb
-      body.current.rotation.x = Math.sin(s.clock.elapsedTime * 0.6 * motion.amb) * 0.12 + 0.18
-      body.current.position.y = Math.sin(s.clock.elapsedTime * 0.9 * motion.amb) * 0.06
+      body.current.rotation.y += dt * spin
+      body.current.rotation.x = Math.sin(s.clock.elapsedTime * 0.6) * 0.12 + 0.18
+      body.current.position.y = Math.sin(s.clock.elapsedTime * 0.9) * 0.06
     }
     if (halo.current) {
-      halo.current.rotation.z += dt * 0.5 * motion.amb
+      halo.current.rotation.z += dt * 0.5
       halo.current.rotation.x = Math.PI / 2.4
     }
   })
@@ -159,7 +156,7 @@ export function Dust({ count, box, size = 0.045 }: { count: number; box: [number
   }, [])
 
   useFrame((_, dt) => {
-    if (ref.current) ref.current.rotation.y += dt * 0.012 * motion.amb
+    if (ref.current) ref.current.rotation.y += dt * 0.012
   })
 
   return (

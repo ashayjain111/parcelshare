@@ -17,18 +17,18 @@ export default function ProgressTrack({ status }: { status: string }) {
 
   return (
     <div className="mb-6">
-      <div className="relative mx-3 mt-2">
-        <div className="absolute left-0 right-0 top-[7px] h-[2px] rounded-full bg-slate-900/10" />
+      <div className="relative mt-2">
+        <div className="absolute inset-x-[10%] top-[7px] h-[2px] rounded-full bg-slate-900/10" />
         <div
-          className="absolute left-0 top-[7px] h-[2px] rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400 shadow-[0_0_14px_2px_rgba(56,189,248,0.55)] transition-[width] duration-1000 ease-out"
-          style={{ width: `${pct}%` }}
+          className="absolute left-[10%] top-[7px] h-[2px] rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400 shadow-[0_0_14px_2px_rgba(56,189,248,0.55)] transition-[width] duration-1000 ease-out"
+          style={{ width: `${pct * 0.8}%` }}
         />
-        <ol className="relative flex justify-between">
+        <ol className="relative grid grid-cols-5">
           {STEPS.map((s, i) => {
             const reached = i <= done
             const current = i === idx
             return (
-              <li key={s.key} className="flex w-0 flex-col items-center">
+              <li key={s.key} className="flex min-w-0 flex-col items-center px-0.5 text-center">
                 <span
                   className={`h-4 w-4 rounded-full border-2 transition-all duration-700 ${
                     reached
@@ -36,7 +36,7 @@ export default function ProgressTrack({ status }: { status: string }) {
                       : 'border-slate-900/20 bg-white'
                   } ${current ? 'scale-125' : ''}`}
                 />
-                <span className={`mt-2 whitespace-nowrap text-[11px] font-medium ${reached ? 'text-slate-800' : 'text-slate-400'}`}>
+                <span className={`mt-2 text-[10px] leading-tight sm:text-[11px] font-medium ${reached ? 'text-slate-800' : 'text-slate-400'}`}>
                   {s.label}
                 </span>
               </li>

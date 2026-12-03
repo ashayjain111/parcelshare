@@ -40,7 +40,7 @@ export default function NotificationBell() {
           setOpen(!open)
           if (!open && unread > 0) readAll.mutate()
         }}
-        className="relative grid h-9 w-9 cursor-pointer place-items-center rounded-xl border border-slate-900/10 bg-slate-900/[0.04] text-slate-700 transition hover:bg-slate-900/10"
+        className="relative grid h-11 w-11 cursor-pointer place-items-center rounded-xl border border-slate-900/10 bg-slate-900/[0.04] text-slate-700 transition hover:bg-slate-900/10"
       >
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8" />
@@ -60,7 +60,7 @@ export default function NotificationBell() {
           exit={{ opacity: 0, y: -8, scale: 0.97 }}
           transition={{ type: 'spring', stiffness: 460, damping: 34 }}
           style={{ transformOrigin: 'top right' }}
-          className="glass absolute right-0 top-12 z-50 w-[min(92vw,22rem)] overflow-hidden rounded-2xl bg-white/95 p-1.5"
+          className="glass absolute right-[-3rem] top-12 z-50 w-[min(calc(100vw-2rem),22rem)] xl:right-0 overflow-hidden rounded-2xl bg-white/95 p-1.5"
         >
           <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Notifications</p>
           {!inbox.data?.items.length ? (
