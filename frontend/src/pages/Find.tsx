@@ -166,7 +166,7 @@ export default function Find() {
           </div>
         ) : (
           <ul className="grid list-none gap-4 lg:grid-cols-2">
-            {results.map(trip => <li key={trip.id}><FindCard trip={trip} signedIn={Boolean(user)} /></li>)}
+            {results.map(trip => <li key={trip.id}><FindCard trip={trip} signedIn={Boolean(user)} parcelGrams={weight && !invalidWeight ? Math.round(weightKg * 1000) : undefined} /></li>)}
           </ul>
         )}
       </section>
@@ -174,7 +174,7 @@ export default function Find() {
   )
 }
 
-function FindCard({ trip, signedIn }: { trip: TripView; signedIn: boolean }) {
+function FindCard({ trip, signedIn, parcelGrams }: { trip: TripView; signedIn: boolean; parcelGrams?: number }) {
   const free = availableGrams(trip)
   const path = `/trips/${trip.id}`
   const route = `${trip.origin.name} to ${trip.destination.name}`
@@ -196,7 +196,12 @@ function FindCard({ trip, signedIn }: { trip: TripView; signedIn: boolean }) {
       <p className="mt-1 text-xs text-slate-600">
         {trip.traveller.ratingCount ? `★ ${trip.traveller.ratingAvg.toFixed(1)} (${trip.traveller.ratingCount})` : 'No ratings yet'} · {trip.traveller.completedDeliveries} deliveries
       </p>
-      <p className="mt-3 text-sm font-medium text-slate-700">{kg(free)} available</p>
+      <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">
+        <p className="font-medium">{kg(free)} available</p>
+        {parcelGrams !== undefined && (
+          <p className="mt-1">Estimated transport for {kg(parcelGrams)} · <strong>{rupees(Math.max(5000, Math.ceil(trip.pricePerKgPaise * parcelGrams / 1000)))}</strong></p>
+        )}
+      </div>
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-200/70 pt-4">
         <Link to={signedIn ? path : authLink('login', path)} className={primaryLink}>{signedIn ? 'View trip' : 'Sign in to book'}</Link>
         <Button type="button" variant="secondary" aria-label={`Share trip from ${route}`} onClick={async () => {
